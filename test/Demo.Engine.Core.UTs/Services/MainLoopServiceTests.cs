@@ -1,6 +1,7 @@
 // Copyright © Michał Dembski and contributors.
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Demo.Engine.Core.Components.Keyboard;
 using Demo.Engine.Core.Features.StaThread;
@@ -17,6 +18,12 @@ using NSubstitute;
 using Shouldly;
 
 namespace Demo.Engine.Core.UTs.Services;
+
+public static class Instrumentation
+{
+    public static ActivitySource ActivitySource { get; } = new(
+        name: "Demo.Engine.Core.UTs.Services");
+}
 
 public class MainLoopServiceTests
 {
@@ -62,98 +69,117 @@ public class MainLoopServiceTests
     public async Task MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished()
     {
         // Arrange
-        var keyboardCacheSub = Substitute.For<IKeyboardCache>();
-        var keyboardCharCache = new KeyboardCharCache(keyboardCacheSub);
-        var keyboardHandle = new KeyboardHandle(keyboardCacheSub);
-
-        var cts = new CancellationTokenSource();
-        _ = _subMainLoopLifetime.Token.Returns(cts.Token);
-
-        _ = _subMediator
-            .Send(
-                Arg.Any<KeyboardCharCacheRequest>(),
-                Arg.Any<CancellationToken>())
-            .Returns(
-                keyboardCharCache);
-
-        _ = _subMediator
-            .Send(
-                Arg.Any<KeyboardHandleRequest>(),
-                Arg.Any<CancellationToken>())
-            .Returns(
-                keyboardHandle);
-
-        var renderingSurfaceId = RenderingSurfaceId.NewId();
-        _ = _subStaThreadWriter.CreateSurface(
-            cts.Token)
-            .Returns(
-                Task.FromResult(
-                    renderingSurfaceId));
-
+        KeyboardCharCache? keyboardCharCache;
+        KeyboardHandle? keyboardHandle;
+        RenderingSurfaceId renderingSurfaceId = default;
         var renderingSurface = Substitute.For<IRenderingSurface>();
 
-        _ = _subRenderingEngine.TryGetRenderingSurface(
-            renderingSurfaceId,
-            out Arg.Any<IRenderingSurface>()!)
-            .Returns(parameters
-            =>
+        using (var arrange = Instrumentation.ActivitySource.StartActivity(
+            name: $"Arrange: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
         {
-            parameters[1] = renderingSurface;
-            return true;
-        });
+            var keyboardCacheSub = Substitute.For<IKeyboardCache>();
+            keyboardCharCache = new KeyboardCharCache(keyboardCacheSub);
+            keyboardHandle = new KeyboardHandle(keyboardCacheSub);
 
-        _ = renderingSurface.ShouldNotBeNull();
+            var cts = new CancellationTokenSource();
+            _ = _subMainLoopLifetime.Token.Returns(cts.Token);
 
-        _ = _subLoopJob
-            .Update(
-                renderingSurface: renderingSurface!,
-                keyboardHandle: keyboardHandle,
-                keyboardCharCache: keyboardCharCache)
-            .Returns(
-                new ValueTask());
+            _ = _subMediator
+                .Send(
+                    Arg.Any<KeyboardCharCacheRequest>(),
+                    Arg.Any<CancellationToken>())
+                .Returns(
+                    keyboardCharCache);
 
-        _ = _subStaThreadWriter
-            .DoEventsOk(
-                renderingSurfaceId: renderingSurfaceId,
-                cancellationToken: cts.Token)
-            .Returns(
-                ValueTask.FromResult(true));
+            _ = _subMediator
+                .Send(
+                    Arg.Any<KeyboardHandleRequest>(),
+                    Arg.Any<CancellationToken>())
+                .Returns(
+                    keyboardHandle);
 
-        _subLoopJob.Render(
-            _subRenderingEngine,
-            renderingSurfaceId);
+            renderingSurfaceId = RenderingSurfaceId.NewId();
+            _ = _subStaThreadWriter.CreateSurface(
+                cts.Token)
+                .Returns(
+                    Task.FromResult(
+                        renderingSurfaceId));
+
+            _ = _subRenderingEngine.TryGetRenderingSurface(
+                renderingSurfaceId,
+                out Arg.Any<IRenderingSurface>()!)
+                .Returns(parameters
+                =>
+            {
+                parameters[1] = renderingSurface;
+                return true;
+            });
+
+            _ = renderingSurface.ShouldNotBeNull();
+
+            _ = _subLoopJob
+                .Update(
+                    renderingSurface: renderingSurface!,
+                    keyboardHandle: keyboardHandle,
+                    keyboardCharCache: keyboardCharCache)
+                .Returns(
+                    new ValueTask());
+
+            _ = _subStaThreadWriter
+                .DoEventsOk(
+                    renderingSurfaceId: renderingSurfaceId,
+                    cancellationToken: cts.Token)
+                .Returns(
+                    ValueTask.FromResult(true));
+
+            _subLoopJob.Render(
+                _subRenderingEngine,
+                renderingSurfaceId);
+        }
 
         // Act
         MainLoopService? mainLoopService = null;
-        try
-        {
-            mainLoopService = CreateMainLoopService();
 
-            // Assert
-            mainLoopService.ExecutingTask.IsCompleted
-                .ShouldBeFalse();
-
-            await Task.Delay(100);
-        }
-        finally
+        using (var act = Instrumentation.ActivitySource.StartActivity(
+            name: $"Act: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
         {
-            if (mainLoopService is not null)
+            try
             {
-                await mainLoopService.DisposeAsync();
+                mainLoopService = CreateMainLoopService();
+
+                // Assert
+                using (var assert = Instrumentation.ActivitySource.StartActivity(
+                    name: $"Assert: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
+                {
+                    mainLoopService.ExecutingTask.IsCompleted
+                        .ShouldBeFalse();
+                }
+
+                await Task.Delay(100);
+            }
+            finally
+            {
+                if (mainLoopService is not null)
+                {
+                    await mainLoopService.DisposeAsync();
+                }
             }
         }
 
-        mainLoopService.ExecutingTask.IsCompleted
-            .ShouldBeTrue();
+        using (var assert = Instrumentation.ActivitySource.StartActivity(
+            name: $"Assert: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
+        {
+            mainLoopService.ExecutingTask.IsCompleted
+                .ShouldBeTrue();
+            _ = _subLoopJob.Received().Update(
+                renderingSurface!,
+                keyboardHandle,
+                keyboardCharCache);
 
-        _ = _subLoopJob.Received().Update(
-            renderingSurface!,
-            keyboardHandle,
-            keyboardCharCache);
-
-        _subLoopJob.Received()
-            .Render(
-                _subRenderingEngine,
-                renderingSurfaceId);
+            _subLoopJob.Received()
+                .Render(
+                    _subRenderingEngine,
+                    renderingSurfaceId);
+        }
     }
 }
