@@ -27,47 +27,57 @@ public class KeyboardHandleTests
     [Test]
     public void GetKeyPressed_Only_One_Pressed()
     {
-        // Arrange
-        var keyboardHandle = CreateKeyboardHandle();
         const VirtualKeys TESTKEY = VirtualKeys.Q;
+        this.Test(
+            arrange: static @this =>
+            {
+                var keyboardHandle = @this.CreateKeyboardHandle();
 
-        _keyboardCache.Span[(char)TESTKEY] = true;
+                @this._keyboardCache.Span[(char)TESTKEY] = true;
 
-        // Act
-        foreach (var key in Enum.GetValues(typeof(VirtualKeys)).Cast<VirtualKeys>())
-        {
-            var result = keyboardHandle.GetKeyPressed(key);
-            result.ShouldBe(key == TESTKEY, $"{key} is {result}");
-        }
-
-        // Assert
-        _ = _mockKeyboardCache.Received().KeysPressed;
+                return keyboardHandle;
+            },
+            act: static (@this, keyboardHandle) =>
+            {
+                foreach (var key in Enum.GetValues<VirtualKeys>().Cast<VirtualKeys>())
+                {
+                    var result = keyboardHandle.GetKeyPressed(key);
+                    result.ShouldBe(key == TESTKEY, $"{key} is {result}");
+                }
+            },
+            assert: static @this
+                => _ = @this._mockKeyboardCache.Received().KeysPressed);
     }
 
     [Test]
-    public void GetKeyPressed_Multiple_Keys_Pressed()
-    {
-        // Arrange
-        var keyboardHandle = CreateKeyboardHandle();
-        var testKeys = new[]
+    public void GetKeyPressed_Multiple_Keys_Pressed() => this.Test(
+        arrange: static @this =>
         {
-            VirtualKeys.Q,
-            VirtualKeys.W,
-            VirtualKeys.ShiftKey
-        };
-        foreach (var key in testKeys)
-        {
-            _keyboardCache.Span[(char)key] = true;
-        }
+            var keyboardHandle = @this.CreateKeyboardHandle();
+            var testKeys = new[]
+            {
+                VirtualKeys.Q,
+                VirtualKeys.W,
+                VirtualKeys.ShiftKey
+            };
+            foreach (var key in testKeys)
+            {
+                @this._keyboardCache.Span[(char)key] = true;
+            }
 
-        // Act
-        foreach (var key in Enum.GetValues(typeof(VirtualKeys)).Cast<VirtualKeys>())
+            return (
+                keyboardHandle,
+                testKeys);
+        },
+        act: static (@this, arrangeData) =>
         {
-            var result = keyboardHandle.GetKeyPressed(key);
-            result.ShouldBe(testKeys.Contains(key), $"{key} is {result}");
-        }
-
-        // Assert
-        _ = _mockKeyboardCache.Received().KeysPressed;
-    }
+            var (keyboardHandle, testKeys) = arrangeData;
+            foreach (var key in Enum.GetValues<VirtualKeys>().Cast<VirtualKeys>())
+            {
+                var result = keyboardHandle.GetKeyPressed(key);
+                result.ShouldBe(testKeys.Contains(key), $"{key} is {result}");
+            }
+        },
+        assert: static @this
+            => _ = @this._mockKeyboardCache.Received().KeysPressed);
 }

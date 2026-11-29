@@ -1,7 +1,6 @@
 // Copyright © Michał Dembski and contributors.
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Demo.Engine.Core.Components.Keyboard;
 using Demo.Engine.Core.Features.StaThread;
@@ -18,12 +17,6 @@ using NSubstitute;
 using Shouldly;
 
 namespace Demo.Engine.Core.UTs.Services;
-
-public static class Instrumentation
-{
-    public static ActivitySource ActivitySource { get; } = new(
-        name: "Demo.Engine.Core.UTs.Services");
-}
 
 public class MainLoopServiceTests
 {
@@ -67,45 +60,39 @@ public class MainLoopServiceTests
         checkId: "CA2012:Use ValueTasks correctly",
         Justification = "There are several ValueTasks that report as not being awaited, because they are actually only nSubstitute mock setups/verifies")]
     public async Task MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished()
-    {
-        // Arrange
-        KeyboardCharCache? keyboardCharCache;
-        KeyboardHandle? keyboardHandle;
-        RenderingSurfaceId renderingSurfaceId = default;
-        var renderingSurface = Substitute.For<IRenderingSurface>();
-
-        using (var arrange = Instrumentation.ActivitySource.StartActivity(
-            name: $"Arrange: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
+        => await this.TestAsync(
+        arrange: static (@this) =>
         {
+            var renderingSurface = Substitute.For<IRenderingSurface>();
             var keyboardCacheSub = Substitute.For<IKeyboardCache>();
-            keyboardCharCache = new KeyboardCharCache(keyboardCacheSub);
-            keyboardHandle = new KeyboardHandle(keyboardCacheSub);
+            var keyboardCharCache = new KeyboardCharCache(keyboardCacheSub);
+            var keyboardHandle = new KeyboardHandle(keyboardCacheSub);
 
             var cts = new CancellationTokenSource();
-            _ = _subMainLoopLifetime.Token.Returns(cts.Token);
+            _ = @this._subMainLoopLifetime.Token.Returns(cts.Token);
 
-            _ = _subMediator
+            _ = @this._subMediator
                 .Send(
                     Arg.Any<KeyboardCharCacheRequest>(),
                     Arg.Any<CancellationToken>())
                 .Returns(
                     keyboardCharCache);
 
-            _ = _subMediator
+            _ = @this._subMediator
                 .Send(
                     Arg.Any<KeyboardHandleRequest>(),
                     Arg.Any<CancellationToken>())
                 .Returns(
                     keyboardHandle);
 
-            renderingSurfaceId = RenderingSurfaceId.NewId();
-            _ = _subStaThreadWriter.CreateSurface(
+            var renderingSurfaceId = RenderingSurfaceId.NewId();
+            _ = @this._subStaThreadWriter.CreateSurface(
                 cts.Token)
                 .Returns(
                     Task.FromResult(
                         renderingSurfaceId));
 
-            _ = _subRenderingEngine.TryGetRenderingSurface(
+            _ = @this._subRenderingEngine.TryGetRenderingSurface(
                 renderingSurfaceId,
                 out Arg.Any<IRenderingSurface>()!)
                 .Returns(parameters
@@ -117,7 +104,7 @@ public class MainLoopServiceTests
 
             _ = renderingSurface.ShouldNotBeNull();
 
-            _ = _subLoopJob
+            _ = @this._subLoopJob
                 .Update(
                     renderingSurface: renderingSurface!,
                     keyboardHandle: keyboardHandle,
@@ -125,31 +112,33 @@ public class MainLoopServiceTests
                 .Returns(
                     new ValueTask());
 
-            _ = _subStaThreadWriter
+            _ = @this._subStaThreadWriter
                 .DoEventsOk(
                     renderingSurfaceId: renderingSurfaceId,
                     cancellationToken: cts.Token)
                 .Returns(
                     ValueTask.FromResult(true));
 
-            _subLoopJob.Render(
-                _subRenderingEngine,
+            @this._subLoopJob.Render(
+                @this._subRenderingEngine,
                 renderingSurfaceId);
-        }
 
-        // Act
-        MainLoopService? mainLoopService = null;
-
-        using (var act = Instrumentation.ActivitySource.StartActivity(
-            name: $"Act: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
+            return (
+                renderingSurface,
+                renderingSurfaceId,
+                keyboardHandle,
+                keyboardCharCache);
+        },
+        act: async static (@this, arrangeData) =>
         {
+            MainLoopService? mainLoopService = null;
+
             try
             {
-                mainLoopService = CreateMainLoopService();
+                mainLoopService = @this.CreateMainLoopService();
 
                 // Assert
-                using (var assert = Instrumentation.ActivitySource.StartActivity(
-                    name: $"Assert: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
+                using (var assert = Instrumentation.Assert())
                 {
                     mainLoopService.ExecutingTask.IsCompleted
                         .ShouldBeFalse();
@@ -164,22 +153,26 @@ public class MainLoopServiceTests
                     await mainLoopService.DisposeAsync();
                 }
             }
-        }
 
-        using (var assert = Instrumentation.ActivitySource.StartActivity(
-            name: $"Assert: {nameof(MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished)}"))
+            return (
+                mainLoopService,
+                arrangeData.renderingSurface,
+                arrangeData.renderingSurfaceId,
+                arrangeData.keyboardHandle,
+                arrangeData.keyboardCharCache);
+        },
+        assert: static (@this, actOutput) =>
         {
-            mainLoopService.ExecutingTask.IsCompleted
+            actOutput.mainLoopService.ExecutingTask.IsCompleted
                 .ShouldBeTrue();
-            _ = _subLoopJob.Received().Update(
-                renderingSurface!,
-                keyboardHandle,
-                keyboardCharCache);
+            _ = @this._subLoopJob.Received().Update(
+                actOutput.renderingSurface!,
+                actOutput.keyboardHandle,
+                actOutput.keyboardCharCache);
 
-            _subLoopJob.Received()
+            @this._subLoopJob.Received()
                 .Render(
-                    _subRenderingEngine,
-                    renderingSurfaceId);
-        }
-    }
+                    @this._subRenderingEngine,
+                    actOutput.renderingSurfaceId);
+        });
 }
