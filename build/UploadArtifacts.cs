@@ -15,7 +15,7 @@ internal sealed partial class Build
             GitHubActionsStepPosition.PostRun,
             new GitHubActionsCustomStep
             {
-                Name = "Upload TUnit Test Report",
+                Name = "Publish: TUnit Test Report",
                 Uses = "actions/upload-artifact@v7",
                 With = new Dictionary<string, string>
                 {
