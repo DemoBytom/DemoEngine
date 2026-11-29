@@ -4,6 +4,7 @@
 using Demo.Engine.Core.Components.Keyboard;
 using Demo.Engine.Core.Interfaces.Components;
 using Demo.Engine.Core.Platform;
+using Demo.Engine.Core.UTs.FunctionalTestFramework;
 using NSubstitute;
 using Shouldly;
 

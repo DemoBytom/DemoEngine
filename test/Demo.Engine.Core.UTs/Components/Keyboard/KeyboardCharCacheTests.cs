@@ -2,6 +2,7 @@
 // Distributed under MIT license. See LICENSE file in the root for more information.
 using Demo.Engine.Core.Components.Keyboard;
 using Demo.Engine.Core.Components.Keyboard.Internal;
+using Demo.Engine.Core.UTs.FunctionalTestFramework;
 using Shouldly;
 
 namespace Demo.Engine.Core.UTs.Components.Keyboard;

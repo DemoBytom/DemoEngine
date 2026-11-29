@@ -10,6 +10,7 @@ using Demo.Engine.Core.Interfaces.Rendering;
 using Demo.Engine.Core.Interfaces.Rendering.Shaders;
 using Demo.Engine.Core.Requests.Keyboard;
 using Demo.Engine.Core.Services;
+using Demo.Engine.Core.UTs.FunctionalTestFramework;
 using Demo.Engine.Core.ValueObjects;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -59,7 +60,8 @@ public class MainLoopServiceTests
         category: "Reliability",
         checkId: "CA2012:Use ValueTasks correctly",
         Justification = "There are several ValueTasks that report as not being awaited, because they are actually only nSubstitute mock setups/verifies")]
-    public async Task MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished()
+    public async Task MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished(
+        CancellationToken testStoppingToken)
         => await this.TestAsync(
         arrange: static (@this) =>
         {
@@ -129,7 +131,10 @@ public class MainLoopServiceTests
                 keyboardHandle,
                 keyboardCharCache);
         },
-        act: async static (@this, arrangeData) =>
+        act: async static (
+            @this,
+            arrangeData,
+            ct) =>
         {
             MainLoopService? mainLoopService = null;
 
@@ -144,7 +149,7 @@ public class MainLoopServiceTests
                         .ShouldBeFalse();
                 }
 
-                await Task.Delay(100);
+                await Task.Delay(100, ct);
             }
             finally
             {
@@ -161,12 +166,14 @@ public class MainLoopServiceTests
                 arrangeData.keyboardHandle,
                 arrangeData.keyboardCharCache);
         },
-        assert: static (@this, actOutput) =>
+        assert: static (
+            @this,
+            actOutput) =>
         {
             actOutput.mainLoopService.ExecutingTask.IsCompleted
                 .ShouldBeTrue();
             _ = @this._subLoopJob.Received().Update(
-                actOutput.renderingSurface!,
+                actOutput.renderingSurface,
                 actOutput.keyboardHandle,
                 actOutput.keyboardCharCache);
 
@@ -174,5 +181,6 @@ public class MainLoopServiceTests
                 .Render(
                     @this._subRenderingEngine,
                     actOutput.renderingSurfaceId);
-        });
+        },
+        cancellationToken: testStoppingToken);
 }
