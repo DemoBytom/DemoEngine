@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace Demo.Engine.Core.UTs.FunctionalTestFramework.TestSteps;
+namespace Demo.Test.Tools.FunctionalTestFramework.TestSteps;
 
 internal static class ActExtensions
 {

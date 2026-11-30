@@ -3,9 +3,10 @@
 
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using Demo.Engine.Core.UTs.FunctionalTestFramework.TestSteps;
+using Demo.Test.Tools.FunctionalTestFramework;
+using Demo.Test.Tools.FunctionalTestFramework.TestSteps;
 
-namespace Demo.Engine.Core.UTs.FunctionalTestFramework;
+namespace Demo.Test.Tools.FunctionalTestFramework;
 
 /// <summary>
 /// Simple Functional Test Framework

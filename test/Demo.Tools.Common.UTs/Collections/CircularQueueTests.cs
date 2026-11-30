@@ -2,6 +2,7 @@
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
 using System.Diagnostics.CodeAnalysis;
+using Demo.Test.Tools;
 using Demo.Tools.Common.Collections;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
@@ -11,6 +12,7 @@ namespace Demo.Tools.Common.UTs.Collections;
 public class CircularQueueTests
 {
     [Test]
+    [UnitTest]
     public async Task Enqueue_Enqueue_1()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -24,6 +26,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Enqueue_Enqueue_2()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -38,6 +41,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Enqueue_Enqueue_3()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -53,6 +57,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Enqueue_Dequeue_1()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -70,6 +75,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Enqueue_3_Dequeue_1_Then_Enqueue_1()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -88,6 +94,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Dequeue_Empty_Throws_Exception()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -103,6 +110,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Dequeue_TryDequeue_On_Empty_Should_Not_Throw_Error()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -119,6 +127,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Enqueue2_Peek()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -136,6 +145,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Enqueue2_Peek_Peek()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -156,6 +166,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     [SuppressMessage(
         "Performance",
         "CA1806:Do not ignore method results",
@@ -167,6 +178,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Queue_Peek_On_Emplty_Throws_Error()
     {
         var circQueue = new CircularQueue<int>(2);
@@ -182,6 +194,7 @@ public class CircularQueueTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Queue_TryPeek_On_Empty_Should_Not_Throw_Error()
     {
         var circQueue = new CircularQueue<int>(2);

@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace Demo.Engine.Core.UTs.FunctionalTestFramework;
+namespace Demo.Test.Tools.FunctionalTestFramework;
 
 internal static class InstrumentationExtensions
 {
@@ -35,6 +35,15 @@ internal static class InstrumentationExtensions
             ActivityKind kind = ActivityKind.Internal,
             ActivityContext? parentContext = null)
             => Instrumentation.ActivitySource.Assert(
+                name: name,
+                kind: kind,
+                parentContext: parentContext);
+
+        public static Activity? Finally(
+            [CallerMemberName] string name = UNDEFINED,
+            ActivityKind kind = ActivityKind.Internal,
+            ActivityContext? parentContext = null)
+            => Instrumentation.ActivitySource.Finally(
                 name: name,
                 kind: kind,
                 parentContext: parentContext);
@@ -71,6 +80,17 @@ internal static class InstrumentationExtensions
             => activitySource
                 .CreateActivity(
                     name: $"Assert: {name}",
+                    kind: kind,
+                    parentContext: parentContext ?? default)?
+                .Start();
+
+        public Activity? Finally(
+            [CallerMemberName] string name = UNDEFINED,
+            ActivityKind kind = ActivityKind.Internal,
+            ActivityContext? parentContext = null)
+            => activitySource
+                .CreateActivity(
+                    name: $"Finally: {name}",
                     kind: kind,
                     parentContext: parentContext ?? default)?
                 .Start();

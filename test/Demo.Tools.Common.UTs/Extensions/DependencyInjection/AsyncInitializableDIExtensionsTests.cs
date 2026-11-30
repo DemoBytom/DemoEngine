@@ -1,6 +1,7 @@
 // Copyright © Michał Dembski and contributors.
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
+using Demo.Test.Tools;
 using Demo.Tools.Common.Extensions.DependencyInjection;
 using Demo.Tools.Common.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,7 @@ namespace Demo.Tools.Common.UTs.Extensions.DependencyInjection;
 public class AsyncInitializableDIExtensionsTests
 {
     [Test]
+    [UnitTest]
     [Arguments(ServiceLifetime.Transient, true, null)]
     [Arguments(ServiceLifetime.Transient, false, null)]
     [Arguments(ServiceLifetime.Scoped, true, null)]
@@ -44,6 +46,7 @@ public class AsyncInitializableDIExtensionsTests
     }
 
     [Test]
+    [UnitTest]
     [Arguments(true, null)]
     [Arguments(false, null)]
     [Arguments(true, "serviceKey")]
@@ -67,6 +70,7 @@ public class AsyncInitializableDIExtensionsTests
     }
 
     [Test]
+    [UnitTest]
     [Arguments(ServiceLifetime.Scoped, true, null)]
     [Arguments(ServiceLifetime.Scoped, false, null)]
     [Arguments(ServiceLifetime.Singleton, true, null)]

@@ -1,12 +1,14 @@
 // Copyright © Michał Dembski and contributors.
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
+using Demo.Test.Tools;
+
 namespace Demo.Engine.Observability.SourceGenerators.UTs;
 
-[Property(TestTypes.TEST_TYPE, TestTypes.SNAPSHOT_TEST)]
 public class TestInstrumentationGenerator
 {
     [Test]
+    [SnapshotTest]
     public Task ValueResultSourceGenerator_BindExtensions_Success()
         => TestHelper.VerifyValueResultSourceGenerator<InstrumentationGenerator>(
             """

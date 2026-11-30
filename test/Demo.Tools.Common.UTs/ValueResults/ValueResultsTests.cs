@@ -1,6 +1,7 @@
 // Copyright © Michał Dembski and contributors.
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
+using Demo.Test.Tools;
 using Demo.Tools.Common.ValueResults;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
@@ -10,6 +11,7 @@ namespace Demo.Tools.Common.UTs.ValueResults;
 public class ValueResultsTests
 {
     [Test]
+    [UnitTest]
     public async Task TestGeneralTypedError()
     {
         var result = TypedValueError.General<int>("General Error");
@@ -26,6 +28,7 @@ public class ValueResultsTests
     }
 
     [Test]
+    [UnitTest]
     public async Task OutOfRangeErrorAsync()
     {
         var error = new TypedValueError(
@@ -46,6 +49,7 @@ public class ValueResultsTests
     }
 
     [Test]
+    [UnitTest]
     public async Task OutOfRangeError_GenericAsync()
     {
         var error = TypedValueError.OutOfRange<int>(

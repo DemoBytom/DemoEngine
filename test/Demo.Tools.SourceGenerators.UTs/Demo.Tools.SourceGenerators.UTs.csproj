@@ -27,5 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Demo.Tools.SourceGenerators\Demo.Tools.SourceGenerators.csproj" />
+    <ProjectReference Include="..\Demo.Test.Tools\Demo.Test.Tools.csproj" />
   </ItemGroup>
 </Project>

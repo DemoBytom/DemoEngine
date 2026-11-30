@@ -3,6 +3,8 @@
 
 using Demo.Engine.Core.Features.StaThread;
 using Demo.Engine.Platform.Windows;
+using Demo.Test.Tools;
+using Demo.Test.Tools.FunctionalTestFramework;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using TUnit.Assertions.Should;
@@ -15,83 +17,135 @@ public class WindowsMessagePumpTests
 {
     [Test]
     [Timeout(10_000)]
-    [Category("Unit")]
+    [UnitTest]
     [DisplayName("WindowsMessagePump should invoke the provided callback on a STA thread")]
     public async Task WindowsMessagePumpInvokesOnStaThread(
-        CancellationToken timeoutToken)
-    {
-        // Arrange
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(timeoutToken);
+        CancellationToken timeoutToken) => await this.TestAsync(
+            arrange: async static (@this, timeoutToken) =>
+            {
+                var cts = CancellationTokenSource.CreateLinkedTokenSource(timeoutToken);
 
-        var logger = ILogger<WindowsMessagePump>.Mock(MockBehavior.Loose);
-        var hostApplicationLifetime = Mock.Of<IHostApplicationLifetime>(MockBehavior.Strict);
-        var staThreadReader = new TestStaThreadReader(cts);
+                var logger = ILogger<WindowsMessagePump>.Mock(MockBehavior.Loose);
+                var hostApplicationLifetime = IHostApplicationLifetime.Mock(MockBehavior.Strict);
+                var staThreadReader = new TestStaThreadReader(cts);
 
-        hostApplicationLifetime.ApplicationStopping.Returns(cts.Token);
+                hostApplicationLifetime.ApplicationStopping.Returns(cts.Token);
 
-        using var windowsMessagePump = new WindowsMessagePump(
-            logger.Object,
-            hostApplicationLifetime.Object,
-            staThreadReader);
+                var windowsMessagePump = new WindowsMessagePump(
+                    logger.Object,
+                    hostApplicationLifetime.Object,
+                    staThreadReader);
 
-        // Act
-        await windowsMessagePump.StartAsync(timeoutToken);
-        await windowsMessagePump.ExecuteTask
-            .Should().NotBeNull();
+                return (
+                    cts,
+                    staThreadReader,
+                    windowsMessagePump);
+            },
+            act: async static (
+                @this,
+                arrangeData,
+                timeoutToken) =>
+            {
+                var (_, staThreadReader, windowsMessagePump) = arrangeData;
 
-        await windowsMessagePump.ExecuteTask
-            .WaitAsync(timeoutToken);
-        await windowsMessagePump.StopAsync(timeoutToken);
+                await windowsMessagePump.StartAsync(timeoutToken);
+                await windowsMessagePump.ExecuteTask
+                    .Should().NotBeNull();
 
-        // Assert
-        await staThreadReader.Invoked.Should().BeTrue();
-        await staThreadReader.InvokedThreadName.Should().BeEqualTo("Main STA thread");
-        await staThreadReader.ApartmentState.Should().BeEqualTo(ApartmentState.STA);
-    }
+                await windowsMessagePump.ExecuteTask
+                    .WaitAsync(timeoutToken);
+                await windowsMessagePump.StopAsync(timeoutToken);
+
+                return staThreadReader;
+            },
+            assert: async static (
+                @this,
+                staThreadReader,
+                timeoutToken) =>
+            {
+                await staThreadReader.Invoked.Should().BeTrue();
+                await staThreadReader.InvokedThreadName.Should().BeEqualTo("Main STA thread");
+                await staThreadReader.ApartmentState.Should().BeEqualTo(ApartmentState.STA);
+            },
+            @finally: async static (
+                arrangeData,
+                _,
+                _) =>
+            {
+                var (cts, _, windowsMessagePump) = arrangeData;
+
+                windowsMessagePump?.Dispose();
+                cts?.Dispose();
+            },
+            cancellationToken: timeoutToken);
 
     [Test]
     [Timeout(10_000)]
-    [Category("Unit")]
+    [UnitTest]
     [DisplayName("WindowsMessagePump should correctly cancel the STA thread when requested")]
     public async Task WindowsMessagePumpCorrectlyCancels(
-        CancellationToken timeoutToken)
-    {
-        // Arrange
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(
-            timeoutToken);
+        CancellationToken timeoutToken) => await this.TestAsync(
+            arrange: async static (@this, timeoutToken) =>
+            {
+                var cts = CancellationTokenSource.CreateLinkedTokenSource(
+                    timeoutToken);
 
-        var logger = Mock.Of<ILogger<WindowsMessagePump>>(MockBehavior.Loose);
-        var hostApplicationLifetime = Mock.Of<IHostApplicationLifetime>(MockBehavior.Strict);
-        var staThreadReader = new TestStaThreadReaderWithDelay(cts, TimeSpan.FromSeconds(5));
+                var logger = ILogger<WindowsMessagePump>.Mock(MockBehavior.Loose);
+                var hostApplicationLifetime = IHostApplicationLifetime.Mock(MockBehavior.Strict);
+                var staThreadReader = new TestStaThreadReaderWithDelay(cts, TimeSpan.FromSeconds(5));
 
-        hostApplicationLifetime.ApplicationStopping.Returns(cts.Token);
-        using var windowsMessagePump = new WindowsMessagePump(
-            logger.Object,
-            hostApplicationLifetime.Object,
-            staThreadReader);
+                hostApplicationLifetime.ApplicationStopping.Returns(cts.Token);
+                var windowsMessagePump = new WindowsMessagePump(
+                    logger.Object,
+                    hostApplicationLifetime.Object,
+                    staThreadReader);
 
-        await windowsMessagePump.StartAsync(timeoutToken);
-        await windowsMessagePump.ExecuteTask
-                .Should().NotBeNull();
+                return (cts, staThreadReader, windowsMessagePump);
+            },
+            act: async static (
+                @this,
+                arrangeData,
+                timeoutToken) =>
+            {
+                var (cts, staThreadReader, windowsMessagePump) = arrangeData;
 
-        await Task.WhenAll(
-            windowsMessagePump.ExecuteTask
-                .WaitAsync(timeoutToken),
-            CancelAfterDelyingStarted());
-        await windowsMessagePump.StopAsync(timeoutToken);
+                await windowsMessagePump.StartAsync(timeoutToken);
+                await windowsMessagePump.ExecuteTask
+                        .Should().NotBeNull();
 
-        // Assert
-        await staThreadReader.Delying.Should().BeTrue();
-        await staThreadReader.Cancelled.Should().BeFalse();
-        await timeoutToken.IsCancellationRequested.Should().BeFalse();
+                await Task.WhenAll(
+                    windowsMessagePump.ExecuteTask
+                        .WaitAsync(timeoutToken),
+                    CancelAfterDelyingStarted());
+                await windowsMessagePump.StopAsync(timeoutToken);
 
-        // local functions
-        async Task CancelAfterDelyingStarted()
-        {
-            await staThreadReader.DelyingStarted.WaitAsync(timeoutToken);
-            await cts.CancelAsync();
-        }
-    }
+                async Task CancelAfterDelyingStarted()
+                {
+                    await staThreadReader.DelyingStarted.WaitAsync(timeoutToken);
+                    await cts.CancelAsync();
+                }
+
+                return staThreadReader;
+            },
+            assert: async static (
+                @this,
+                staThreadReader,
+                timeoutToken) =>
+            {
+                await staThreadReader.Delying.Should().BeTrue();
+                await staThreadReader.Cancelled.Should().BeFalse();
+                await timeoutToken.IsCancellationRequested.Should().BeFalse();
+            },
+            @finally: async static (
+                arrangeData,
+                _,
+                _) =>
+            {
+                var (cts, _, windowsMessagePump) = arrangeData;
+                windowsMessagePump?.Dispose();
+                cts?.Dispose();
+            },
+            cancellationToken: timeoutToken);
 
     private sealed class TestStaThreadReader(
         CancellationTokenSource cancellationTokenSource)

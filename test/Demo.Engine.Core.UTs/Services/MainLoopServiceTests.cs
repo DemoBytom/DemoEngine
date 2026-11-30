@@ -9,8 +9,9 @@ using Demo.Engine.Core.Interfaces.Components;
 using Demo.Engine.Core.Interfaces.Platform;
 using Demo.Engine.Core.Interfaces.Rendering;
 using Demo.Engine.Core.Services;
-using Demo.Engine.Core.UTs.FunctionalTestFramework;
 using Demo.Engine.Core.ValueObjects;
+using Demo.Test.Tools;
+using Demo.Test.Tools.FunctionalTestFramework;
 using Mediator;
 using Microsoft.Extensions.Logging;
 using TUnit.Assertions.Should;
@@ -58,6 +59,7 @@ public sealed class MainLoopServiceTests
             _subLoopJob.Object);
 
     [Test]
+    [UnitTest]
     [Timeout(10_000)]
     [SuppressMessage(
         category: "Reliability",

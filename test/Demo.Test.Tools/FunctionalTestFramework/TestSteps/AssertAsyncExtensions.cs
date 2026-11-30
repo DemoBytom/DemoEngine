@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace Demo.Engine.Core.UTs.FunctionalTestFramework.TestSteps;
+namespace Demo.Test.Tools.FunctionalTestFramework.TestSteps;
 
 internal static class AssertAsyncExtensions
 {
@@ -37,6 +37,22 @@ internal static class AssertAsyncExtensions
                 kind: kind,
                 parentContext: parentContext);
             await action(input, assertInput, cancellationToken);
+        }
+
+        internal async ValueTask AssertAsync<TParameterData, TAssertInput>(
+            TParameterData parameterData,
+            TAssertInput assertInput,
+            Func<TInput, TParameterData, TAssertInput, CancellationToken, ValueTask> action,
+            [CallerMemberName] string name = InstrumentationExtensions.UNDEFINED,
+            ActivityKind kind = ActivityKind.Internal,
+            ActivityContext? parentContext = null,
+            CancellationToken cancellationToken = default)
+        {
+            using var act = Instrumentation.Assert(
+                name: name,
+                kind: kind,
+                parentContext: parentContext);
+            await action(input, parameterData, assertInput, cancellationToken);
         }
     }
 }

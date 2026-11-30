@@ -4,7 +4,8 @@
 using Demo.Engine.Core.Components.Keyboard;
 using Demo.Engine.Core.Interfaces.Components;
 using Demo.Engine.Core.Platform;
-using Demo.Engine.Core.UTs.FunctionalTestFramework;
+using Demo.Test.Tools;
+using Demo.Test.Tools.FunctionalTestFramework;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
 
@@ -26,6 +27,7 @@ public class KeyboardHandleTests
         => new(_mockKeyboardCache.Object);
 
     [Test]
+    [UnitTest]
     public async Task GetKeyPressed_Only_One_Pressed()
     {
         const VirtualKeys TESTKEY = VirtualKeys.Q;
@@ -51,6 +53,7 @@ public class KeyboardHandleTests
     }
 
     [Test]
+    [UnitTest]
     public async Task GetKeyPressed_Multiple_Keys_Pressed()
         => await this.TestAsync(
         arrange: static @this =>

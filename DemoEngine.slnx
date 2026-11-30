@@ -71,6 +71,7 @@
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
+    <Project Path="test/Demo.Test.Tools/Demo.Test.Tools.csproj" Id="a5f25fe5-ffc0-40fa-991e-61d18073c278" />
     <Project Path="test/Demo.Tools.Common.UTs/Demo.Tools.Common.UTs.csproj">
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />

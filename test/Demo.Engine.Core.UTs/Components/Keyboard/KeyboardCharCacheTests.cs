@@ -2,7 +2,8 @@
 // Distributed under MIT license. See LICENSE file in the root for more information.
 using Demo.Engine.Core.Components.Keyboard;
 using Demo.Engine.Core.Components.Keyboard.Internal;
-using Demo.Engine.Core.UTs.FunctionalTestFramework;
+using Demo.Test.Tools;
+using Demo.Test.Tools.FunctionalTestFramework;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
 
@@ -19,6 +20,7 @@ public sealed class KeyboardCharCacheTests : IDisposable
     }
 
     [Test]
+    [UnitTest]
     public async ValueTask ReadChars_StateUnderTest_ExpectedBehavior(CancellationToken cancellationToken = default) => await this.TestAsync(
         arrange: static (@this)
             => @this._keyboardCache.SetupKeyboardCache(
@@ -30,6 +32,7 @@ public sealed class KeyboardCharCacheTests : IDisposable
         cancellationToken: cancellationToken);
 
     [Test]
+    [UnitTest]
     public async ValueTask ReadChars_Dequeues_Properly(CancellationToken cancellationToken = default) => await this.TestAsync(
         arrange: static (@this)
             => @this._keyboardCache.SetupKeyboardCache(
@@ -45,6 +48,7 @@ public sealed class KeyboardCharCacheTests : IDisposable
         cancellationToken: cancellationToken);
 
     [Test]
+    [UnitTest]
     public async ValueTask ReadChars_From_Multiple_Handlers(CancellationToken cancellationToken = default) => await this.TestAsync(
         arrange: static (testData) => (
             charResponse1: new KeyboardCharCache(testData._keyboardCache),
@@ -64,6 +68,7 @@ public sealed class KeyboardCharCacheTests : IDisposable
         cancellationToken: cancellationToken);
 
     [Test]
+    [UnitTest]
     public async ValueTask ReadChars_Multiple_Handlers_Mixed_Reads(CancellationToken cancellationToken = default) => await this.TestAsync(
         arrange: static (testData) => (
             charResponse1: new KeyboardCharCache(testData._keyboardCache),

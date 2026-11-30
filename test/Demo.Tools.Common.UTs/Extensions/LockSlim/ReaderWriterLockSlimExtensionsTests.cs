@@ -2,6 +2,7 @@
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
 using System.Text;
+using Demo.Test.Tools;
 using Demo.Tools.Common.Extensions.LockSlim;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
@@ -11,6 +12,7 @@ namespace Demo.Tools.Common.UTs.Extensions.LockSlim;
 public class ReaderWriterLockSlimExtensionsTests
 {
     [Test]
+    [UnitTest]
     public async Task Test_Lock_2()
     {
         //T1 - EnterWriteLock
@@ -72,6 +74,7 @@ public class ReaderWriterLockSlimExtensionsTests
     }
 
     [Test]
+    [UnitTest]
     public async Task Test_Write_Lock_Extensions()
     {
         using var lockSlim = new ReaderWriterLockSlim();

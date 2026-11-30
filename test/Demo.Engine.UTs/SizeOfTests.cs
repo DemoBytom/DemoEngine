@@ -4,6 +4,7 @@
 using System.Runtime.CompilerServices;
 using Demo.Engine.Platform.DirectX12;
 using Demo.Engine.Platform.DirectX12.Buffers;
+using Demo.Test.Tools;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
 
@@ -12,6 +13,7 @@ namespace Demo.Engine.UTs;
 public class SizeOfTests
 {
     [Test]
+    [UnitTest]
     public async Task TestSizeOf_CubeFacesColors()
     {
         var unsafeSizeOf = (uint)Unsafe.SizeOf<CubeFacesColors>();
@@ -22,6 +24,7 @@ public class SizeOfTests
     }
 
     [Test]
+    [UnitTest]
     public async Task TestSizeOf_Vertex()
     {
         var unsafeSizeOf = (uint)Unsafe.SizeOf<Vertex>();

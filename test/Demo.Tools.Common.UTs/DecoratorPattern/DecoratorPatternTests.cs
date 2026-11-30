@@ -1,6 +1,7 @@
 // Copyright © Michał Dembski and contributors.
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
+using Demo.Test.Tools;
 using Demo.Tools.Common.DecoratorPattern;
 using Microsoft.Extensions.DependencyInjection;
 using TUnit.Assertions.Should;
@@ -11,6 +12,7 @@ namespace Demo.Tools.Common.UTs.DecoratorPattern;
 public class DecoratorPatternTests
 {
     [Test]
+    [UnitTest]
     public async Task TestDecorator()
     {
         var services = new ServiceCollection();

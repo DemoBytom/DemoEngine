@@ -3,6 +3,8 @@
 
 using System.Windows.Forms;
 using Demo.Engine.Platform.Windows;
+using Demo.Test.Tools;
+using Demo.Test.Tools.FunctionalTestFramework;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
 using static Demo.Engine.Platform.Windows.KeystrokeMessageFlags;
@@ -12,6 +14,7 @@ namespace Demo.Engine.UTs;
 public class KeyMessageOperationsTests
 {
     [Test]
+    [UnitTest]
     [Arguments(KF_EXTENDED, true, DisplayName = nameof(KF_EXTENDED) + " true")]
     [Arguments(KF_DLGMODE, true, DisplayName = nameof(KF_DLGMODE) + " true")]
     [Arguments(KF_MENUMODE, true, DisplayName = nameof(KF_MENUMODE) + " true")]
@@ -27,43 +30,67 @@ public class KeyMessageOperationsTests
     internal async Task TestKeyMessageOperations(
         int lparamHigh,
         bool expected)
-    {
-        // Arrange
-        var testMessage = Message.Create(
-            hWnd: 0,
-            msg: 0x0100, // WM_KEYDOWN
-            wparam: 0x0D,
-            lparam: Helpers.MAKELPARAM(
-                low: 0000, high: lparamHigh)
-            );
+        => await this.TestAsync(
+            parameterData: (lparamHigh, expected),
+            arrange: async static (
+                @this,
+                parameterData,
+                ct) =>
+            {
+                var (lparamHigh, expected) = parameterData;
 
-        // Act
-        var keyOperation = testMessage.AsKeyOperation();
+                var testMessage = Message.Create(
+                    hWnd: 0,
+                    msg: 0x0100, // WM_KEYDOWN
+                    wparam: 0x0D,
+                    lparam: Helpers.MAKELPARAM(
+                        low: 0000, high: lparamHigh)
+                    );
 
-        var testValue = ((long)lparamHigh, expected) switch
-        {
-            (KF_EXTENDED, true) => keyOperation.IsExtended,
-            (KF_EXTENDED, false) => keyOperation.IsNotExtended,
+                return testMessage;
+            },
+            act: async static (
+                @this,
+                parameterData,
+                testMessage,
+                ct) =>
+            {
+                var (lparamHigh, expected) = parameterData;
 
-            (KF_DLGMODE, true) => keyOperation.IsDlgMode,
-            (KF_DLGMODE, false) => keyOperation.IsNotDlgMode,
+                var keyOperation = testMessage.AsKeyOperation();
 
-            (KF_MENUMODE, true) => keyOperation.IsMenuMode,
-            (KF_MENUMODE, false) => keyOperation.IsNotMenuMode,
+                var testValue = ((long)lparamHigh, expected) switch
+                {
+                    (KF_EXTENDED, true) => keyOperation.IsExtended,
+                    (KF_EXTENDED, false) => keyOperation.IsNotExtended,
 
-            (KF_ALTDOWN, true) => keyOperation.IsAltDown,
-            (KF_ALTDOWN, false) => keyOperation.IsNotAltDown,
+                    (KF_DLGMODE, true) => keyOperation.IsDlgMode,
+                    (KF_DLGMODE, false) => keyOperation.IsNotDlgMode,
 
-            (KF_REPEAT, true) => keyOperation.IsRepeat,
-            (KF_REPEAT, false) => keyOperation.IsNotRepeat,
+                    (KF_MENUMODE, true) => keyOperation.IsMenuMode,
+                    (KF_MENUMODE, false) => keyOperation.IsNotMenuMode,
 
-            (KF_UP, true) => keyOperation.IsUp,
-            (KF_UP, false) => keyOperation.IsNotUp,
+                    (KF_ALTDOWN, true) => keyOperation.IsAltDown,
+                    (KF_ALTDOWN, false) => keyOperation.IsNotAltDown,
 
-            _ => throw new NotSupportedException($"value {lparamHigh} is not supported!"),
-        };
+                    (KF_REPEAT, true) => keyOperation.IsRepeat,
+                    (KF_REPEAT, false) => keyOperation.IsNotRepeat,
 
-        // Assert
-        await testValue.Should().BeEqualTo(expected);
-    }
+                    (KF_UP, true) => keyOperation.IsUp,
+                    (KF_UP, false) => keyOperation.IsNotUp,
+
+                    _ => throw new NotSupportedException($"value {lparamHigh} is not supported!"),
+                };
+
+                return testValue;
+            },
+            assert: async static (
+                @this,
+                parameterData,
+                testValue,
+                ct) =>
+            {
+                var (lparamHigh, expected) = parameterData;
+                await testValue.Should().BeEqualTo(expected);
+            });
 }

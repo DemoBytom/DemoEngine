@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Demo.Tools.Common\Demo.Tools.Common.csproj" />
+    <ProjectReference Include="..\Demo.Test.Tools\Demo.Test.Tools.csproj" />
   </ItemGroup>
 
   <ItemGroup>

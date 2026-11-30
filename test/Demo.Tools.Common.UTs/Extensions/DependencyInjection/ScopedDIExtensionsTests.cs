@@ -1,6 +1,7 @@
 // Copyright © Michał Dembski and contributors.
 // Distributed under MIT license. See LICENSE file in the root for more information.
 
+using Demo.Test.Tools;
 using Demo.Tools.Common.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using TUnit.Assertions.Should;
@@ -37,6 +38,7 @@ public class ScopedDIExtensionsTests
     }
 
     [Test]
+    [UnitTest]
     public async Task AddScoped_2_Interfaces_ExpectedBehavior()
     {
         // Arrange
