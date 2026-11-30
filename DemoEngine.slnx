@@ -26,7 +26,10 @@
     <File Path="version.json" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Demo.Engine.AppHost/Demo.Engine.AppHost.csproj" Id="ff378cf4-d4e0-4496-bb13-4f31cf47ee8c" />
+    <Project Path="src/Demo.Engine.AppHost/Demo.Engine.AppHost.csproj" Id="ff378cf4-d4e0-4496-bb13-4f31cf47ee8c">
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
     <Project Path="src/Demo.Engine.Core/Demo.Engine.Core.csproj">
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />

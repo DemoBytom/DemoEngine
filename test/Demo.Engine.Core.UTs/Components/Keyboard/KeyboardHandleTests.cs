@@ -4,6 +4,7 @@
 using Demo.Engine.Core.Components.Keyboard;
 using Demo.Engine.Core.Interfaces.Components;
 using Demo.Engine.Core.Platform;
+using Demo.Engine.Core.UTs.FunctionalTestFramework;
 using TUnit.Assertions.Should;
 using TUnit.Assertions.Should.Extensions;
 
@@ -27,47 +28,58 @@ public class KeyboardHandleTests
     [Test]
     public async Task GetKeyPressed_Only_One_Pressed()
     {
-        // Arrange
-        var keyboardHandle = CreateKeyboardHandle();
         const VirtualKeys TESTKEY = VirtualKeys.Q;
+        await this.TestAsync(
+            arrange: static @this =>
+            {
+                var keyboardHandle = @this.CreateKeyboardHandle();
 
-        _keyboardCache.Span[(char)TESTKEY] = true;
+                @this._keyboardCache.Span[(char)TESTKEY] = true;
 
-        // Act
-        foreach (var key in Enum.GetValues<VirtualKeys>().Cast<VirtualKeys>())
-        {
-            var result = keyboardHandle.GetKeyPressed(key);
-            await result.Should().BeEqualTo(key == TESTKEY, $"{key} is {result}");
-        }
-
-        // Assert
-        _mockKeyboardCache.KeysPressed.WasCalled(Times.Exactly(189));
+                return keyboardHandle;
+            },
+            act: async static (@this, keyboardHandle, ct) =>
+            {
+                foreach (var key in Enum.GetValues<VirtualKeys>().Cast<VirtualKeys>())
+                {
+                    var result = keyboardHandle.GetKeyPressed(key);
+                    await result.Should().BeEqualTo(key == TESTKEY, $"{key} is {result}");
+                }
+            },
+            assert: static @this
+                => @this._mockKeyboardCache.KeysPressed.WasCalled(Times.Exactly(189)));
     }
 
     [Test]
-    public async Task GetKeyPressed_Multiple_Keys_PressedAsync()
-    {
-        // Arrange
-        var keyboardHandle = CreateKeyboardHandle();
-        var testKeys = new[]
+    public async Task GetKeyPressed_Multiple_Keys_Pressed()
+        => await this.TestAsync(
+        arrange: static @this =>
         {
-            VirtualKeys.Q,
-            VirtualKeys.W,
-            VirtualKeys.ShiftKey
-        };
-        foreach (var key in testKeys)
-        {
-            _keyboardCache.Span[(char)key] = true;
-        }
+            var keyboardHandle = @this.CreateKeyboardHandle();
+            var testKeys = new[]
+            {
+                VirtualKeys.Q,
+                VirtualKeys.W,
+                VirtualKeys.ShiftKey
+            };
+            foreach (var key in testKeys)
+            {
+                @this._keyboardCache.Span[(char)key] = true;
+            }
 
-        // Act
-        foreach (var key in Enum.GetValues<VirtualKeys>().Cast<VirtualKeys>())
+            return (
+                keyboardHandle,
+                testKeys);
+        },
+        act: async static (@this, arrangeData, ct) =>
         {
-            var result = keyboardHandle.GetKeyPressed(key);
-            await result.Should().BeEqualTo(testKeys.Contains(key), $"{key} is {result}");
-        }
-
-        // Assert
-        _mockKeyboardCache.KeysPressed.WasCalled(Times.Exactly(189));
-    }
+            var (keyboardHandle, testKeys) = arrangeData;
+            foreach (var key in Enum.GetValues<VirtualKeys>().Cast<VirtualKeys>())
+            {
+                var result = keyboardHandle.GetKeyPressed(key);
+                await result.Should().BeEqualTo(testKeys.Contains(key), $"{key} is {result}");
+            }
+        },
+        assert: static @this
+            => @this._mockKeyboardCache.KeysPressed.WasCalled(Times.Exactly(189)));
 }

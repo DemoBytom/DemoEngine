@@ -9,6 +9,7 @@ using Demo.Engine.Core.Interfaces.Components;
 using Demo.Engine.Core.Interfaces.Platform;
 using Demo.Engine.Core.Interfaces.Rendering;
 using Demo.Engine.Core.Services;
+using Demo.Engine.Core.UTs.FunctionalTestFramework;
 using Demo.Engine.Core.ValueObjects;
 using Mediator;
 using Microsoft.Extensions.Logging;
@@ -63,102 +64,122 @@ public sealed class MainLoopServiceTests
         checkId: "CA2012:Use ValueTasks correctly",
         Justification = "There are several ValueTasks that report as not being awaited, because they are actually only nSubstitute mock setups/verifies")]
     public async Task MainLoopService_Constructor_Starts_Loop_And_Can_Be_Properly_Finished(
-        CancellationToken cancellationToken)
-    {
-        // Arrange
-        var keyboardCacheSub = IKeyboardCache.Mock(MockBehavior.Strict);
-        var keyboardCharCache = new KeyboardCharCache(keyboardCacheSub.Object);
-        var keyboardHandle = new KeyboardHandle(keyboardCacheSub.Object);
-        var renderingFormMock = IRenderingControl.Mock(MockBehavior.Strict);
-
-        var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        _ = _subMainLoopLifetime.Token.Returns(cts.Token);
-        _subMainLoopLifetime.Cancel().Callback(cts.Cancel);
-
-        _ = _subMediator
-            .Send(
-                Any<IRequest<KeyboardCharCache>>(),
-                Any<CancellationToken>())
-            .Returns(
-                keyboardCharCache);
-
-        _ = _subMediator
-            .Send(
-                Any<IRequest<KeyboardHandle>>(),
-                Any<CancellationToken>())
-            .Returns(
-                keyboardHandle);
-
-        var renderingSurfaceId = RenderingSurfaceId.NewId();
-        _ = _subStaThreadWriter.CreateSurface(
-            Is(_subRenderingEngine.Object),
-            cts.Token)
-            .ReturnsAsync(
-                Task.FromResult(
-                    renderingSurfaceId));
-
-        var renderingSurface = IRenderingSurface.Mock(MockBehavior.Strict);
-
-        _ = _subRenderingEngine
-            .TryGetRenderingSurface(
-                renderingSurfaceId)
-            .SetsOutRenderingSurface(
-                renderingSurface)
-            .Returns(true);
-
-        await renderingSurface.Should().NotBeNull();
-        renderingSurface.RenderingControl.Returns(renderingFormMock);
-
-        _ = _subLoopJob
-            .Update(
-                renderingSurface: renderingSurface,
-                keyboardHandle: keyboardHandle,
-                keyboardCharCache: keyboardCharCache)
-            .ReturnsAsync(
-                new ValueTask());
-
-        _subLoopJob
-            .Render(
-                Is(_subRenderingEngine.Object),
-                renderingSurfaceId);
-
-        // Act
-        MainLoopService? mainLoopService = null;
-        try
-        {
-            mainLoopService = CreateMainLoopService();
-
-            // Assert
-            await mainLoopService.ExecutingTask.IsCompleted
-                .Should().BeFalse();
-
-            await Task.Delay(100, cancellationToken);
-        }
-        finally
-        {
-            if (mainLoopService is not null)
+        CancellationToken cancellationToken) => await this.TestAsync(
+            arrange: async static (@this, ct) =>
             {
-                await mainLoopService.DisposeAsync();
-            }
-        }
+                var keyboardCacheSub = IKeyboardCache.Mock(MockBehavior.Strict);
+                var keyboardCharCache = new KeyboardCharCache(keyboardCacheSub.Object);
+                var keyboardHandle = new KeyboardHandle(keyboardCacheSub.Object);
+                var renderingFormMock = IRenderingControl.Mock(MockBehavior.Strict);
 
-        await mainLoopService.ExecutingTask.IsCompleted
-            .Should().BeTrue();
+                var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                _ = @this._subMainLoopLifetime.Token.Returns(cts.Token);
+                @this._subMainLoopLifetime.Cancel().Callback(cts.Cancel);
 
-        _mockRepository.VerifyAll();
+                _ = @this._subMediator
+                    .Send(
+                        Any<IRequest<KeyboardCharCache>>(),
+                        Any<CancellationToken>())
+                    .Returns(
+                        keyboardCharCache);
 
-        _subLoopJob
-            .Update(
-                renderingSurface,
-                keyboardHandle,
-                keyboardCharCache)
-            .WasCalled(Times.AtLeastOnce);
+                _ = @this._subMediator
+                    .Send(
+                        Any<IRequest<KeyboardHandle>>(),
+                        Any<CancellationToken>())
+                    .Returns(
+                        keyboardHandle);
 
-        _subLoopJob
-            .Render(
-                Is(_subRenderingEngine.Object),
-                renderingSurfaceId)
-            .WasCalled(Times.AtLeastOnce);
+                var renderingSurfaceId = RenderingSurfaceId.NewId();
+                _ = @this._subStaThreadWriter.CreateSurface(
+                    Is(@this._subRenderingEngine.Object),
+                    cts.Token)
+                    .ReturnsAsync(
+                        Task.FromResult(
+                            renderingSurfaceId));
 
-    }
+                var renderingSurface = IRenderingSurface.Mock(MockBehavior.Strict);
+
+                _ = @this._subRenderingEngine
+                    .TryGetRenderingSurface(
+                        renderingSurfaceId)
+                    .SetsOutRenderingSurface(
+                        renderingSurface)
+                    .Returns(true);
+
+                await renderingSurface.Should().NotBeNull();
+                renderingSurface.RenderingControl.Returns(renderingFormMock);
+
+                _ = @this._subLoopJob
+                    .Update(
+                        renderingSurface: renderingSurface,
+                        keyboardHandle: keyboardHandle,
+                        keyboardCharCache: keyboardCharCache)
+                    .ReturnsAsync(
+                        new ValueTask());
+
+                @this._subLoopJob
+                    .Render(
+                        Is(@this._subRenderingEngine.Object),
+                        renderingSurfaceId);
+
+                return (
+                    renderingSurface,
+                    renderingSurfaceId,
+                    keyboardHandle,
+                    keyboardCharCache);
+            },
+            act: async static (
+                @this,
+                arrangeData,
+                ct) =>
+            {
+                MainLoopService? mainLoopService = null;
+                try
+                {
+                    mainLoopService = @this.CreateMainLoopService();
+
+                    // Assert
+                    await mainLoopService.ExecutingTask.IsCompleted
+                        .Should().BeFalse()
+                        .Because("The executing task should not be completed yet");
+
+                    await Task.Delay(100, ct);
+                }
+                finally
+                {
+                    if (mainLoopService is not null)
+                    {
+                        await mainLoopService.DisposeAsync();
+                    }
+                }
+
+                return (
+                    mainLoopService,
+                    arrangeData.renderingSurface,
+                    arrangeData.renderingSurfaceId,
+                    arrangeData.keyboardHandle,
+                    arrangeData.keyboardCharCache);
+            },
+            assert: async static (@this, actData, ct) =>
+            {
+                await actData.mainLoopService.ExecutingTask.IsCompleted
+                    .Should().BeTrue();
+
+                @this._mockRepository.VerifyAll();
+
+                @this._subLoopJob
+                    .Update(
+                        actData.renderingSurface,
+                        actData.keyboardHandle,
+                        actData.keyboardCharCache)
+                    .WasCalled(Times.AtLeastOnce);
+
+                @this._subLoopJob
+                    .Render(
+                        Is(@this._subRenderingEngine.Object),
+                        actData.renderingSurfaceId)
+                    .WasCalled(Times.AtLeastOnce);
+            },
+            cancellationToken: cancellationToken);
 }

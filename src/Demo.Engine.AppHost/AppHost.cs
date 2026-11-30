@@ -22,7 +22,7 @@ var enableGrafana = builder
     ;
 
 var demoEngine = builder
-    .AddProject<Projects.Demo_Engine>("demo-engine", "Demo.Engine")
+    .AddDotnetProject("demo-engine", "../Demo.Engine/Demo.Engine.csproj")
     .WithIconName("Games", IconVariant.Filled)
     ;
 

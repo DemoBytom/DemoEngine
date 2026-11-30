@@ -10,14 +10,21 @@
       "rollForward": false
     },
     "fallout.globaltool": {
-      "version": "10.4.0",
+      "version": "10.5.0",
       "commands": [
         "fallout"
       ],
       "rollForward": false
     },
+    "tunit.reporting.tool": {
+      "version": "1.90.0",
+      "commands": [
+        "tunit-report"
+      ],
+      "rollForward": false
+    },
     "aspire.cli": {
-      "version": "13.6.1",
+      "version": "17.0.0",
       "commands": [
         "aspire"
       ],

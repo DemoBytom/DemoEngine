@@ -48,6 +48,12 @@ jobs:
         env:
           CoverallsToken: ${{ secrets.COVERALLS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 'Publish: TUnit Test Report'
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          name: TUnit Test Report
+          path: artifacts/tunit/merged-report.html
       - name: 'Publish: coverage.zip'
         uses: actions/upload-artifact@v7
         with:
