@@ -17,7 +17,7 @@
       "rollForward": false
     },
     "tunit.reporting.tool": {
-      "version": "1.90.0",
+      "version": "1.90.1",
       "commands": [
         "tunit-report"
       ],
