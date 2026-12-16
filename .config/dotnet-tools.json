@@ -10,14 +10,14 @@
       "rollForward": false
     },
     "fallout.globaltool": {
-      "version": "10.5.0",
+      "version": "10.5.1",
       "commands": [
         "fallout"
       ],
       "rollForward": false
     },
     "tunit.reporting.tool": {
-      "version": "1.92.1",
+      "version": "1.94.1",
       "commands": [
         "tunit-report"
       ],
