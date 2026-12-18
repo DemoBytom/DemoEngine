@@ -17,14 +17,14 @@
       "rollForward": false
     },
     "tunit.reporting.tool": {
-      "version": "1.95.3",
+      "version": "1.95.6",
       "commands": [
         "tunit-report"
       ],
       "rollForward": false
     },
     "aspire.cli": {
-      "version": "17.0.0",
+      "version": "17.0.2",
       "commands": [
         "aspire"
       ],
