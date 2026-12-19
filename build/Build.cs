@@ -16,6 +16,7 @@ using Fallout.Common.Tools.Coverlet;
 using Fallout.Common.Tools.DotCover;
 using Fallout.Common.Tools.DotNet;
 using Fallout.Common.Tools.GitVersion;
+using Fallout.Common.Tools.MSBuild;
 using Fallout.Common.Tools.NerdbankGitVersioning;
 using Fallout.Common.Tools.ReportGenerator;
 using Fallout.Common.Utilities;
@@ -141,7 +142,7 @@ internal sealed partial class Build
     private static AbsolutePath SourceDirectory => RootDirectory / "src";
     private static AbsolutePath TestDirectory => RootDirectory / "test";
     private static AbsolutePath ArtifactsDirectory => RootDirectory / "artifacts";
-    private Project[] TestProjects => [.. Solution.test.Projects];
+    private Project[] TestProjects => [.. Solution.test.Projects.GetTestProjects()];
 
     public Target Clean => t => t
         .Before(Restore, Compile, Test, Publish)
@@ -458,5 +459,15 @@ static file class BuildExtensions
     extension(JsonSerializerOptions)
     {
         public static JsonSerializerOptions Indented => _indented;
+    }
+
+    extension(IReadOnlyCollection<Project> projects)
+    {
+        internal IEnumerable<Project> GetTestProjects()
+            => projects
+            .Where(project
+                => project.GetProperty<bool>("IsTestProject")
+                == true)
+            ;
     }
 }
